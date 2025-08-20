@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wilderness Survival - Corruptor Edition</title>
+    <style>
+    
+    /* Settings gear in top bar */
+#settingsGear {
+    position: absolute;
+    top: 20px;
+    right: 210px; /* Position left of the clock */
+    width: 40px;
+    height: 40px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid #00ff00;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 0 10px rgba(0,255,0,0.5);
+    transition: all 0.3s;
+}
+
+#settingsGear:hover {
+    background: rgba(0,255,0,0.2);
+    transform: rotate(30deg);
+}
+
+/* Updated settings menu now includes exit */
+#settingsMenu {
+    position: fixed;
+    top: 70px; /* Below the gear */
+    right: 20px;
+    background: rgba(0,0,0,0.9);
+    border: 2px solid #00ff00;
+    box-shadow: 0 0 20px rgba(0,255,0,0.5);
+    border-radius: 10px;
+    padding: 15px;
+    z-index: 2000;
+    display: none;
+    width: 250px;
+}
+
+#settingsMenu h3 {
+    color: #00ff00;
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 15px;
+    text-shadow: 0 0 5px #00ff00;
+}
+
+.settings-option {
+    margin: 15px 0;
+    color: white;
+}
+
+.settings-option label {
+    display: block;
+    margin-bottom: 5px;
+    color: #00ff00;
+}
+
+.settings-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 8px;
+    background: #333;
+    outline: none;
+    border: 1px solid #00ff00;
+    border-radius: 4px;
+}
+
+.settings-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: #00ff00;
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 0 5px #00ff00;
+}
+
+#exitGameBtn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: linear-gradient(to bottom, #e74c3c, #c0392b);
+    border: 1px solid #c0392b;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+#exitGameBtn:hover {
+    background: linear-gradient(to bottom, #c0392b, #a5281b);
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.7);
+}
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            touch-action: none; 
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        
+        /* Start Menu Styles */
+        #startMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            text-align: center;
+        }
+        
+        .game-title {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .game-subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+        
+        .Corruptor-warning {
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            color: #8e44ad;
+            margin-bottom: 3rem;
+            padding: 1rem;
+            border: 2px solid #8e44ad;
+            border-radius: 10px;
+            background: rgba(142, 68, 173, 0.1);
+            max-width: 500px;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .menu-btn {
+            padding: 1rem 2rem;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        
+        .menu-btn:disabled {
+            background: linear-gradient(45deg, #7f8c8d, #95a5a6);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .coming-soon {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+        
+        #gameCanvas { 
+            display: none;
+            background: #8ab39c;
+            touch-action: none; 
+        }
+        
+        .ui-panel {
+            position: absolute;
+            color: white;
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(0,0,0,0.7));
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .night-panel {
+            border-color: #8e44ad !important;
+            background: linear-gradient(145deg, rgba(142, 68, 173, 0.9), rgba(142, 68, 173, 0.7)) !important;
+        }
+        
+        #ui { 
+            top: 20px; 
+            left: 20px; 
+            width: 180px;
+        }
+        
+        #inventory {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;   /* forces line */
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    
+    padding: 8px 15px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    font-weight: 600;
+    color: #f0f0f0;
+}
+        
+        #clock {
+            top: 20px;
+            right: 20px;
+            width: 180px;
+            text-align: center;
+        }
+        
+        #crafting { 
+            bottom: 140px; 
+            left: 20px; 
+            display: none; 
+            max-height: 60vh; 
+            overflow-y: auto;
+            width: 320px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.3) transparent;
+        }
+        
+        #crafting::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #crafting::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+        
+        #crafting::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+        
+        #crafting::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .progress-container { margin: 8px 0; }
+        .progress-label { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .progress-bar { 
+            height: 10px; 
+            background: rgba(255,255,255,0.2); 
+            border-radius: 5px; 
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .progress-fill { 
+            height: 100%; 
+            border-radius: 5px;
+            transition: width 0.3s ease;
+            box-shadow: 0 2px 4px rgba(255,255,255,0.2);
+        }
+        
+        #health-bar { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        #hunger-bar { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        #xp-bar { background: linear-gradient(90deg, #3498db, #2980b9); }
+        
+        .resource { 
+            display: flex; 
+            justify-content: space-between; 
+            margin: 5px 0; 
+            padding: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            font-size: 13px;
+            transition: background 0.2s ease;
+        }
+        
+        .resource:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .resource-icon { 
+            width: 14px; 
+            height: 14px; 
+            display: inline-block; 
+            margin-right: 8px; 
+            border-radius: 3px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .craft-item { 
+            margin: 10px 0; 
+            padding: 12px; 
+            background: rgba(255,255,255,0.15); 
+            border-radius: 10px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .craft-item:hover { 
+            background: rgba(52, 152, 219, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .craft-requirements { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 6px; 
+            margin-top: 8px;
+        }
+        
+        .req-item { 
+            background: rgba(0,0,0,0.4); 
+            padding: 3px 8px; 
+            border-radius: 5px; 
+            font-size: 11px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #controls { 
+            position: absolute; 
+            bottom: 30px; 
+            width: 100%; 
+            display: flex; 
+            justify-content: center; 
+            gap: 25px;
+            align-items: center;
+            padding-right: 170px;
+        }
+        
+        .joystick { 
+            width: 110px; 
+            height: 110px; 
+            background: linear-gradient(145deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4)); 
+            border-radius: 50%; 
+            position: relative;
+            border: 3px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .joystick-inner { 
+            width: 45px; 
+            height: 45px; 
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7)); 
+            border-radius: 50%; 
+            position: absolute; 
+            top: 32.5px; 
+            left: 32.5px;
+            transition: all 0.1s ease;
+            border: 2px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn { 
+            width: 90px; 
+            height: 90px; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer; 
+            user-select: none;
+            transition: all 0.2s ease;
+            border: 3px solid rgba(255,255,255,0.3);
+            font-size: 12px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn:active { 
+            transform: scale(0.95); 
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+        
+        #eatBtn { background: linear-gradient(145deg, #2ecc71, #27ae60); }
+        #craftBtn { background: linear-gradient(145deg, #f39c12, #e67e22); }
+        
+        /* Corruptor Warning */
+        .Corruptor-warning-ingame {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(142, 68, 173, 0.95);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 1000;
+            border: 3px solid #8e44ad;
+            box-shadow: 0 0 30px rgba(142, 68, 173, 0.8);
+            text-align: center;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .ui-panel { 
+                font-size: 12px;
+                padding: 12px;
+                border-radius: 12px;
+            }
+            #ui, #inventory, #clock { width: 160px; }
+            #inventory { right: 180px; }
+            #clock { right: 10px; }
+            .joystick { width: 85px; height: 85px; }
+            .joystick-inner { width: 35px; height: 35px; top: 25px; left: 25px; }
+            .action-btn { width: 70px; height: 70px; font-size: 10px; }
+            #crafting { width: 280px; bottom: 120px; }
+            #controls { bottom: 20px; gap: 15px; }
+        }
+        
+        /* Landscape Mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #ui, #inventory, #clock { 
+                width: 140px; 
+                font-size: 11px;
+                padding: 8px;
+            }
+            #inventory { right: 150px; }
+            #clock { right: 5px; }
+            #crafting { 
+                width: 240px; 
+                bottom: 100px;
+                max-height: 40vh;
+            }
+            .joystick { width: 70px; height: 70px; }
+            .joystick-inner { width: 28px; height: 28px; top: 21px; left: 21px; }
+            .action-btn { width: 60px; height: 60px; font-size: 9px; }
+            
+            #controls { 
+                bottom: 15px; 
+                gap: 12px;
+                justify-content: flex-start;
+                padding-left: 20px;
+            }
+            
+            #inventory {
+                right: 80px;
+                top: 15px;
+            }
+            
+            #clock {
+                right: 5px;
+                top: 15px;
+            }
+        }
+
+        .build-preview {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            z-index: 1000;
+            border: 2px solid #9b59b6;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Menu -->
+    <div id="startMenu">
+        <h1 class="game-title">🌲 WILDERNESS SURVIVAL 🏹</h1>
+        <p class="game-subtitle">Survive, Craft, Conquer the Wild</p>
+        <div class="Corruptor-warning">
+            <strong>⚠️ WARNING ⚠️</strong><br>
+            When night falls, the Corruptor awakens...<br>
+            It cannot be killed. It only hunts...<br> be careful around his forest...
+            Your only safety is Campfires... he dont see the fire... he never did
+        </div>
+        <div class="menu-buttons">
+            <button class="menu-btn" id="singlePlayerBtn">🎮 Single Player</button>
+            <button class="menu-btn" id="multiPlayerBtn" disabled>
+                🔗 Bluetooth Multiplayer
+                <div class="coming-soon">Coming Soon!</div>
+            </button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="ui" class="ui-panel" style="display: none;">
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>❤️ Health</span>
+                <span id="health">100</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="health-bar" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>🍖 Hunger</span>
+                <span id="hunger">100</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="hunger-bar" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>⭐ Level <span id="level">1</span></span>
+                <span id="xp">0/100</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="xp-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 12px; font-size: 12px; font-weight: 500;">
+            🏆 Score: <span id="score">0</span> | 💀 Kills: <span id="kills">0</span>
+        </div>
+    </div>
+    
+    <div id="inventory" class="ui-panel" style="display: none;">
+    <span class="inv-item wood">🪵 Wood: <span id="wood">0</span></span>
+    <span class="inv-sep"></span>
+    <span class="inv-item food">🍖 Food: <span id="food">0</span></span>
+    <span class="inv-sep"></span>
+    <span class="inv-item stone">🪨 Stone: <span id="stone">0</span></span>
+    <span class="inv-sep"></span>
+    <span class="inv-item gold">🥇 Gold: <span id="gold">0</span></span>
+    <span class="inv-sep"></span>
+    <span class="inv-item gems">💎 Gems: <span id="gems">0</span></span>
+</div>
+    
+    <div id="clock" class="ui-panel" style="display: none;">
+        <div style="text-align: center; font-size: 14px; font-weight: bold;" id="timeDisplay">☀️ Day 00:00</div>
+        <div style="text-align: center; font-size: 12px; margin-top: 5px;" id="timeRemaining">🌙 Night in 03:00</div>
+        <div style="text-align: center; font-size: 11px; margin-top: 5px;" id="daysSurvived">Days Survived: 0</div>
+        <div style="margin-top: 8px;">
+            <div style="height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px;">
+                <div id="cycleProgress" style="height: 100%; background: #f39c12; border-radius: 2px; width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+        <div id="safetyStatus" style="text-align: center; font-size: 12px; margin-top: 8px; display: none;">
+            <span style="color: #2ecc71;">🛡️ SAFE</span>
+        </div>
+    </div>
+    <!-- Settings Gear (top right) -->
+<div id="settingsGear">⚙️</div>
+
+<!-- Settings Menu (appears below gear) -->
+<div id="settingsMenu">
+    <h3>SETTINGS</h3>
+    
+    <div class="settings-option">
+        <label for="joystickSize">Joystick Size</label>
+        <input type="range" id="joystickSize" class="settings-slider" min="70" max="150" value="110">
+    </div>
+    
+    <div class="settings-option">
+        <label for="buttonSize">Action Buttons Size</label>
+        <input type="range" id="buttonSize" class="settings-slider" min="50" max="120" value="70">
+    </div>
+    
+    <button id="exitGameBtn">EXIT GAME?</button>
+</div>
+    <div id="crafting" class="ui-panel">
+        <h4 style="margin: 0 0 12px 0; font-size: 14px;">⚒️ Crafting Station</h4>
+        <div class="craft-item" id="craft-axe">
+            <strong>🪓 Wood Axe</strong>
+            <div style="font-size: 11px; color: #bdc3c7;">+50% wood gathering efficiency</div>
+            <div class="craft-requirements">
+                <div class="req-item">Wood: 5</div>
+                <div class="req-item">Stone: 2</div>
+            </div>
+        </div>
+        <div class="craft-item" id="craft-pickaxe">
+            <strong>⛏️ Pickaxe</strong>
+            <div style="font-size: 11px; color: #bdc3c7;">+50% stone gathering efficiency</div>
+            <div class="craft-requirements">
+                <div class="req-item">Wood: 5</div>
+                <div class="req-item">Stone: 5</div>
+            </div>
+        </div>
+        <div class="craft-item" id="craft-sword">
+            <strong>⚔️ Iron Sword</strong>
+            <div style="font-size: 11px; color: #bdc3c7;">+100% combat damage</div>
+            <div class="craft-requirements">
+                <div class="req-item">Wood: 10</div>
+                <div class="req-item">Stone: 15</div>
+            </div>
+        </div>
+        <div class="craft-item" id="craft-campfire">
+            <strong>🔥 Campfire</strong>
+            <div style="font-size: 11px; color: #bdc3c7;">Restores hunger + Corruptor PROTECTION</div>
+            <div class="craft-requirements">
+                <div class="req-item">Wood: 10</div>
+                <div class="req-item">Stone: 5</div>
+            </div>
+        </div>
+        <div class="craft-item" id="craft-wall">
+            <strong>🧱 Stone Wall</strong>
+            <div style="font-size: 11px; color: #bdc3c7;">Blocks enemies</div>
+            <div class="craft-requirements">
+                <div class="req-item">Wood: 15</div>
+                <div class="req-item">Stone: 10</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="controls" style="display: none;">
+        <div class="joystick" id="moveJoystick">
+            <div class="joystick-inner" id="moveKnob"></div>
+        </div>
+        <div class="action-btn" id="eatBtn">🍖<br>EAT</div>
+        <div class="action-btn" id="craftBtn">⚒️<br>CRAFT</div>
+    </div>
+
+    <script>
+        // Game configuration
+        const WORLD_WIDTH = 4000;
+        const WORLD_HEIGHT = 4000;
+        
+        const config = {
+            world: {
+                width: WORLD_WIDTH,
+                height: WORLD_HEIGHT
+            },
+            dayNight: {
+                dayDuration: 180000,    // 3 minutes
+                nightDuration: 60000,   // 1 minute
+                totalCycle: 240000,     // 4 minutes total
+                transitionDuration: 5000
+            },
+            player: {
+                size: 32,
+                speed: 3.5,
+                maxHealth: 100,
+                maxHunger: 100,
+                hungerDecay: 1,
+                healthDecay: 15,
+                gatherRange: 55,
+                attackRange: 45,
+                baseDamage: 12,
+                xpPerLevel: 200
+            },
+            Corruptor: {
+                size: 50,
+                speed: 4,
+                detectionRange: 200,
+                attackRange: 50,
+                damage: 35,
+                maxHealth: 999999, // Unkillable
+                huntCooldown: 2000
+            },
+            spawning: {
+                trees: { count: 120, respawn: 25000 },
+                bushes: { count: 160, respawn: 18000 },
+                stones: { count: 120, respawn: 35000 },
+                golds: { count: 40, respawn: 50000 },
+                gems: { count: 5, respawn: 75000 },
+                animals: {
+                    wolf: { max: 10, spawnChance: 0.0008 },
+                    bear: { max: 5, spawnChance: 0.0004 },
+                    deer: { max: 12, spawnChance: 0.0015 },
+                    rabbit: { max: 12, spawnChance: 0.0025 }
+                }
+            },
+            items: {
+                axe: { wood: 5, stone: 2, efficiency: 1.5 },
+                pickaxe: { wood: 5, stone: 5, efficiency: 1.5 },
+                sword: { wood: 10, stone: 15, damage: 2 },
+                campfire: { wood: 10, stone: 5 },
+                wall: { wood: 15, stone: 10 }
+            }
+        };
+        
+        // Animal names for immersion
+        const animalNames = {
+            wolf: ['wolf'],
+            bear: ['bear'],
+            deer: ['deer'],
+            rabbit: ['rabbit']
+        };
+        
+        // Game state
+        const gameState = {
+            canvas: document.getElementById('gameCanvas'),
+            ctx: null,
+            camera: { x: 0, y: 0 },
+            lastTime: 0,
+            players: {},
+            resources: [],
+            animals: [],
+            structures: [],
+            particles: [],
+            Corruptor: null,
+            playerId: 'player_' + Date.now(),
+            localPlayer: null,
+            gameStarted: false,
+            isPaused: false,
+            buildPreview: null,
+            dayNightCycle: {
+                currentTime: 0,
+                isNight: false,
+                isTransitioning: false,
+                timeOfDay: 'day',
+                cycleStartTime: 0,
+                daysSurvived: 0
+            }
+        };
+        
+            let touchStartY = 0;
+let touchStartTime = 0;
+let isScrolling = false;
+
+        
+        gameState.ctx = gameState.canvas.getContext('2d');
+        
+        // Corruptor Monster Class
+        class Corruptor {
+            constructor() {
+                this.x = Math.random() * config.world.width;
+                this.y = Math.random() * config.world.height;
+                this.size = config.Corruptor.size;
+                this.speed = config.Corruptor.speed;
+                this.health = config.Corruptor.maxHealth;
+                this.maxHealth = config.Corruptor.maxHealth;
+                this.direction = { x: 0, y: 0 };
+                this.target = null;
+                this.lastAttack = 0;
+                this.huntCooldown = 0;
+                this.isActive = false;
+                this.animFrame = 0;
+                this.shadowSize = 1;
+                this.glowIntensity = 0;
+            }
+            
+            update(deltaTime) {
+                this.animFrame += deltaTime * 0.008;
+                this.shadowSize = 1 + Math.sin(this.animFrame * 2) * 0.3;
+                this.glowIntensity = Math.sin(this.animFrame * 3) * 0.5 + 0.5;
+                
+                if (!gameState.dayNightCycle.isNight) {
+                    this.isActive = false;
+                    return;
+                }
+                
+                this.isActive = true;
+                this.huntCooldown -= deltaTime;
+                
+                const player = gameState.localPlayer;
+                if (!player) return;
+                
+                // Check if player is safe
+                const playerSafe = this.isPlayerSafe(player);
+                
+                if (!playerSafe) {
+                    // Hunt the player
+                    const dx = player.x - this.x;
+                    const dy = player.y - this.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0) {
+                        this.direction.x = dx / distance;
+                        this.direction.y = dy / distance;
+                        
+                        // Move towards player with slight randomness
+                        const randomFactor = 0.1;
+                        this.x += (this.direction.x + (Math.random() - 0.5) * randomFactor) * this.speed;
+                        this.y += (this.direction.y + (Math.random() - 0.5) * randomFactor) * this.speed;
+                        
+                        // Attack if close enough
+                        if (distance < config.Corruptor.attackRange && this.huntCooldown <= 0) {
+                            this.attackPlayer(player);
+                            this.huntCooldown = config.Corruptor.huntCooldown;
+                        }
+                    }
+                } else {
+                    // Player is safe, patrol randomly
+                    if (Math.random() < 0.02) {
+                        this.direction.x = (Math.random() - 0.5) * 2;
+                        this.direction.y = (Math.random() - 0.5) * 2;
+                    }
+                    
+                    this.x += this.direction.x * this.speed * 0.5;
+                    this.y += this.direction.y * this.speed * 0.5;
+                }
+                
+                // Keep in bounds
+                this.x = Math.max(this.size/2, Math.min(config.world.width - this.size/2, this.x));
+                this.y = Math.max(this.size/2, Math.min(config.world.height - this.size/2, this.y));
+            }
+            
+            isPlayerSafe(player) {
+    // Check if player is near a campfire
+    for (const structure of gameState.structures) {
+        const dist = Math.sqrt((player.x - structure.x) ** 2 + (player.y - structure.y) ** 2);
+        if (structure.type === 'campfire' && dist < 80) {
+            return true;
+        }
+    }
+    return false;
+}
+            
+            
+            attackPlayer(player) {
+                const damage = config.Corruptor.damage;
+                player.health -= damage;
+                createParticle(player.x, player.y - 30, `-${damage} 👹`, '#8e44ad');
+                showMessage('👹 Corruptor ATTACKS!', '#8e44ad');}
+            
+            draw(ctx) {
+                if (!this.isActive) return;
+                
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                if (screenX < -200 || screenX > gameState.canvas.width + 200 || 
+                    screenY < -200 || screenY > gameState.canvas.height + 200) {
+                    return;
+                }
+                
+                ctx.save();
+                
+                // Corruptor aura/glow
+                const glowSize = 60 + this.glowIntensity * 20;
+                const gradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, glowSize);
+                gradient.addColorStop(0, `rgba(142, 68, 173, ${0.3 + this.glowIntensity * 0.2})`);
+                gradient.addColorStop(0.5, `rgba(142, 68, 173, ${0.1 + this.glowIntensity * 0.1})`);
+                gradient.addColorStop(1, 'rgba(142, 68, 173, 0)');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, glowSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Shadow (larger and more ominous)
+                ctx.fillStyle = `rgba(0,0,0,${0.6 * this.shadowSize})`;
+                ctx.beginPath();
+                ctx.ellipse(screenX, screenY + this.size/2 + 5, this.size/2 * this.shadowSize, this.size/4 * this.shadowSize, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Main body (dark, shifting)
+                const bodyGradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, this.size/2);
+                bodyGradient.addColorStop(0, '#2c1810');
+                bodyGradient.addColorStop(0.7, '#1a0f0a');
+                bodyGradient.addColorStop(1, '#000000');
+                ctx.fillStyle = bodyGradient;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, this.size/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Purple energy outline
+                ctx.strokeStyle = `rgba(142, 68, 173, ${0.8 + this.glowIntensity * 0.2})`;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Glowing eyes
+                const eyeGlow = 0.8 + this.glowIntensity * 0.2;
+                ctx.fillStyle = `rgba(142, 68, 173, ${eyeGlow})`;
+                ctx.shadowColor = '#8e44ad';
+                ctx.shadowBlur = 10;
+                
+                // Left eye
+                ctx.beginPath();
+                ctx.arc(screenX - 8, screenY - 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Right eye
+                ctx.beginPath();
+                ctx.arc(screenX + 8, screenY - 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+                
+                // Claws/tendrils
+                const clawLength = 15 + Math.sin(this.animFrame * 4) * 5;
+                ctx.strokeStyle = `rgba(142, 68, 173, ${0.6 + this.glowIntensity * 0.2})`;
+                ctx.lineWidth = 2;
+                
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI / 3) + this.animFrame;
+                    const startX = screenX + Math.cos(angle) * (this.size/2);
+                    const startY = screenY + Math.sin(angle) * (this.size/2);
+                    const endX = startX + Math.cos(angle) * clawLength;
+                    const endY = startY + Math.sin(angle) * clawLength;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                }
+                
+                // Name and health (always shows as full)
+                ctx.fillStyle = 'rgba(142, 68, 173, 0.9)';
+                ctx.fillRect(screenX - 35, screenY - this.size/2 - 45, 70, 20);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Corruptor', screenX, screenY - this.size/2 - 30);
+                
+                // Threat indicator
+                const player = gameState.localPlayer;
+                if (player) {
+                    const dist = Math.sqrt((player.x - this.x) ** 2 + (player.y - this.y) ** 2);
+                    if (dist < 150) {
+                        ctx.fillStyle = 'rgba(231, 76, 60, 0.9)';
+                        ctx.font = 'bold 10px Arial';
+                        ctx.fillText('⚠️ HUNTING', screenX, screenY - this.size/2 - 15);
+                    }
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        // Player class with enhanced visuals
+        class Player {
+            constructor(id, x, y, isLocal = false) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.size = config.player.size;
+                this.speed = config.player.speed;
+                this.health = config.player.maxHealth;
+                this.maxHealth = config.player.maxHealth;
+                this.hunger = config.player.maxHunger;
+                this.maxHunger = config.player.maxHunger;
+                this.direction = { x: 0, y: 1 };
+                this.inventory = { wood: 0, food: 0, stone: 0, gold: 0, gems: 0 };
+                this.equipment = { weapon: null, tool: null };
+                this.level = 1;
+                this.xp = 0;
+                this.nextLevelXp = config.player.xpPerLevel;
+                this.kills = 0;
+                this.score = 0;
+                this.isLocal = isLocal;
+                this.color = isLocal ? '#3498db' : '#e74c3c';
+                this.selectedStructure = null;
+                this.lastAttack = 0;
+                this.spawnTime = Date.now();
+                this.animFrame = 0;
+            }
+            
+            update(deltaTime) {
+                this.animFrame += deltaTime * 0.005;
+                
+                // Movement
+                if (this.direction.x !== 0 || this.direction.y !== 0) {
+                    const magnitude = Math.sqrt(this.direction.x ** 2 + this.direction.y ** 2);
+                    if (magnitude > 0) {
+                        this.x += (this.direction.x / magnitude) * this.speed;
+                        this.y += (this.direction.y / magnitude) * this.speed;
+                    }
+                    
+                    // Keep in world bounds
+                    this.x = Math.max(this.size/2, Math.min(config.world.width - this.size/2, this.x));
+                    this.y = Math.max(this.size/2, Math.min(config.world.height - this.size/2, this.y));
+                }
+                
+// Hunger and health
+if (this.isLocal) {
+    this.hunger -= config.player.hungerDecay * (deltaTime / 1000);
+    
+    // Player loses health when hunger is low
+    if (this.hunger <= 0) {
+        this.health -= config.player.healthDecay * (deltaTime / 1000);
+    } else if (this.hunger < 30) {
+        // Additional health loss when hunger is very low (below 30)
+        this.health -= (config.player.healthDecay * 0.5) * (deltaTime / 1000);
+    }
+    
+    this.hunger = Math.max(0, this.hunger);
+    this.health = Math.max(0, Math.min(this.maxHealth, this.health));
+    
+    if (this.health <= 0) {
+        this.respawn();
+    }
+    
+    updateUI();
+    updateSafetyStatus();
+}
+            }
+            
+            draw(ctx) {
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                // Only draw if on screen
+                if (screenX < -100 || screenX > gameState.canvas.width + 100 || 
+                    screenY < -100 || screenY > gameState.canvas.height + 100) {
+                    return;
+                }
+                
+                ctx.save();
+                
+                // Player shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.ellipse(screenX, screenY + this.size/2 + 2, this.size/2, this.size/4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Player body with gradient
+                const gradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, this.size/2);
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(1, this.darkenColor(this.color, 0.3));
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, this.size/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Player outline
+                ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Direction indicator (face)
+                ctx.fillStyle = 'white';
+                const faceX = screenX + this.direction.x * 8;
+                const faceY = screenY + this.direction.y * 8;
+                ctx.beginPath();
+                ctx.arc(faceX, faceY, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Eyes
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(faceX - 2, faceY - 1, 1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(faceX + 2, faceY - 1, 1, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Equipment with better visuals
+                if (this.equipment.weapon) {
+                    const angle = Math.atan2(this.direction.y, this.direction.x);
+                    const weaponGradient = ctx.createLinearGradient(
+                        screenX, screenY,
+                        screenX + Math.cos(angle) * (this.size + 20),
+                        screenY + Math.sin(angle) * (this.size + 20)
+                    );
+                    weaponGradient.addColorStop(0, '#f39c12');
+                    weaponGradient.addColorStop(1, '#e67e22');
+                    
+                    ctx.strokeStyle = weaponGradient;
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(screenX, screenY);
+                    ctx.lineTo(
+                        screenX + Math.cos(angle) * (this.size + 20),
+                        screenY + Math.sin(angle) * (this.size + 20)
+                    );
+                    ctx.stroke();
+                    
+                    // Sword tip
+                    ctx.fillStyle = '#ecf0f1';
+                    ctx.beginPath();
+                    ctx.arc(
+                        screenX + Math.cos(angle) * (this.size + 20),
+                        screenY + Math.sin(angle) * (this.size + 20),
+                        3, 0, Math.PI * 2
+                    );
+                    ctx.fill();
+                }
+                
+                // Tool indicator
+                if (this.equipment.tool) {
+                    const toolColor = this.equipment.tool === 'axe' ? '#8b4513' : '#7f8c8d';
+                    ctx.fillStyle = toolColor;
+                    ctx.beginPath();
+                    ctx.arc(screenX - this.size/2 - 5, screenY - this.size/2 - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Tool symbol
+                    ctx.fillStyle = 'white';
+                    ctx.font = '8px Arial';
+                    ctx.textAlign = 'center';
+                    const toolSymbol = this.equipment.tool === 'axe' ? '🪓' : '⛏️';
+                    ctx.fillText(toolSymbol, screenX - this.size/2 - 5, screenY - this.size/2 - 1);
+                }
+                
+                // Health bar with enhanced visuals
+                if (this.health < this.maxHealth) {
+                    const barWidth = this.size + 15;
+                    const healthPercent = this.health / this.maxHealth;
+                    const barY = screenY - this.size/2 - 20;
+                    
+                    // Background
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth, 6);
+                    
+                    // Health fill with gradient
+                    const healthGradient = ctx.createLinearGradient(screenX - barWidth/2, barY, screenX + barWidth/2, barY);
+                    if (healthPercent > 0.6) {
+                        healthGradient.addColorStop(0, '#2ecc71');
+                        healthGradient.addColorStop(1, '#27ae60');
+                    } else if (healthPercent > 0.3) {
+                        healthGradient.addColorStop(0, '#f39c12');
+                        healthGradient.addColorStop(1, '#e67e22');
+                    } else {
+                        healthGradient.addColorStop(0, '#e74c3c');
+                        healthGradient.addColorStop(1, '#c0392b');
+                    }
+                    ctx.fillStyle = healthGradient;
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth * healthPercent, 6);
+                    
+                    // Border
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(screenX - barWidth/2, barY, barWidth, 6);
+                }
+                
+                ctx.restore();
+            }
+            
+            darkenColor(color, factor) {
+                // Simple color darkening function
+                const hex = color.replace('#', '');
+                const r = Math.max(0, parseInt(hex.substr(0, 2), 16) * (1 - factor));
+                const g = Math.max(0, parseInt(hex.substr(2, 2), 16) * (1 - factor));
+                const b = Math.max(0, parseInt(hex.substr(4, 2), 16) * (1 - factor));
+                return `rgb(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)})`;
+            }
+            
+            addXp(amount) {
+                this.xp += amount;
+                this.score += amount;
+                if (this.xp >= this.nextLevelXp) {
+                    this.levelUp();
+                }
+            }
+            
+            levelUp() {
+                this.level++;
+                this.xp -= this.nextLevelXp;
+                this.nextLevelXp = Math.floor(config.player.xpPerLevel * 1.2 ** (this.level - 1));
+                this.maxHealth += 15;
+                this.health = this.maxHealth;
+                if (this.isLocal) {
+                    showMessage('🎉 LEVEL UP! 🎉', '#f1c40f');
+                    createParticle(this.x, this.y - 40, '✨ LEVEL UP! ✨', '#f1c40f');
+                }
+            }
+            
+            respawn() {
+                this.health = this.maxHealth;
+                this.hunger = this.maxHunger;
+                this.x = Math.random() * (config.world.width - 400) + 200;
+                this.y = Math.random() * (config.world.height - 400) + 200;
+                this.spawnTime = Date.now();
+                
+                // Lose some resources
+                Object.keys(this.inventory).forEach(key => {
+                    this.inventory[key] = Math.floor(this.inventory[key] * 0.6);
+                });
+                
+                if (this.isLocal) {
+                    showMessage('💀 You died! Respawning...', '#e74c3c');
+                }
+            }
+            
+            canAttack() {
+                return Date.now() - this.lastAttack > 1000;
+            }
+            
+            attack() {
+                if (!this.canAttack()) return false;
+                this.lastAttack = Date.now();
+                return true;
+            }
+
+            eatFood() {
+                if (this.inventory.food > 0) {
+                    this.inventory.food--;
+                    const hungerAmount = 30;
+                    const healthAmount = 5;
+                    
+                    this.hunger = Math.min(this.maxHunger, this.hunger + hungerAmount);
+                    this.health = Math.min(this.maxHealth, this.health + healthAmount);
+                    
+                    showMessage(`🍖 Ate food! +${hungerAmount} hunger, +${healthAmount} health`, '#2ecc71');
+                    createParticle(this.x, this.y - 30, `+${hungerAmount} 🍖`, '#2ecc71');
+                    createParticle(this.x, this.y - 50, `+${healthAmount} ❤️`, '#e74c3c');
+                    updateUI();
+                    return true;
+                } else {
+                    showMessage('❌ No food to eat!', '#e74c3c');
+                    return false;
+                }
+            }
+        }
+        
+        // Enhanced Resource class
+        class Resource {
+            constructor(type, x, y) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.size = 35;
+                this.health = this.getMaxHealth();
+                this.maxHealth = this.getMaxHealth();
+                this.animFrame = Math.random() * 100;
+                this.glowPhase = Math.random() * Math.PI * 2;
+            }
+            
+            getMaxHealth() {
+                return { tree: 4, bush: 3, stone: 5, gold: 6, gem: 7 }[this.type] || 3;
+            }
+            
+            update(deltaTime) {
+                this.animFrame += deltaTime * 0.003;
+                this.glowPhase += deltaTime * 0.002;
+            }
+            
+            draw(ctx) {
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                if (screenX < -100 || screenX > gameState.canvas.width + 100 || 
+                    screenY < -100 || screenY > gameState.canvas.height + 100) {
+                    return;
+                }
+                
+                ctx.save();
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.beginPath();
+                ctx.ellipse(screenX, screenY + 15, this.size/2, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                const bounce = Math.sin(this.animFrame) * 2;
+                const drawY = screenY + bounce;
+                
+                switch (this.type) {
+                    case 'tree':
+                        // Tree trunk
+                        const trunkGradient = ctx.createLinearGradient(screenX - 6, drawY, screenX + 6, drawY + 25);
+                        trunkGradient.addColorStop(0, '#8b4513');
+                        trunkGradient.addColorStop(1, '#5d2c04');
+                        ctx.fillStyle = trunkGradient;
+                        ctx.fillRect(screenX - 6, drawY, 12, 25);
+                        
+                        // Tree leaves
+                        const leavesGradient = ctx.createRadialGradient(screenX, drawY - 8, 0, screenX, drawY - 8, 18);
+                        leavesGradient.addColorStop(0, '#2ecc71');
+                        leavesGradient.addColorStop(1, '#27ae60');
+                        ctx.fillStyle = leavesGradient;
+                        ctx.beginPath();
+                        ctx.arc(screenX, drawY - 8, 18, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Leaves highlight
+                        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                        ctx.beginPath();
+                        ctx.arc(screenX - 5, drawY - 12, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                        
+                    case 'bush':
+                        const bushGradient = ctx.createRadialGradient(screenX, drawY, 0, screenX, drawY, 15);
+                        bushGradient.addColorStop(0, '#e74c3c');
+                        bushGradient.addColorStop(0.7, '#c0392b');
+                        bushGradient.addColorStop(1, '#a93226');
+                        ctx.fillStyle = bushGradient;
+                        ctx.beginPath();
+                        ctx.arc(screenX, drawY, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Berries
+                        ctx.fillStyle = '#fff';
+                        for (let i = 0; i < 3; i++) {
+                            const angle = (i * Math.PI * 2 / 3) + this.animFrame;
+                            const bx = screenX + Math.cos(angle) * 8;
+                            const by = drawY + Math.sin(angle) * 8;
+                            ctx.beginPath();
+                            ctx.arc(bx, by, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        break;
+                        
+                    case 'stone':
+                        const stoneGradient = ctx.createLinearGradient(screenX - 15, drawY - 15, screenX + 15, drawY + 15);
+                        stoneGradient.addColorStop(0, '#95a5a6');
+                        stoneGradient.addColorStop(0.5, '#7f8c8d');
+                        stoneGradient.addColorStop(1, '#5d6d7e');
+                        ctx.fillStyle = stoneGradient;
+                        ctx.fillRect(screenX - 15, drawY - 15, 30, 30);
+                        
+                        // Stone texture
+                        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                        ctx.fillRect(screenX - 12, drawY - 8, 24, 2);
+                        ctx.fillRect(screenX - 8, drawY + 5, 16, 2);
+                        break;
+                        
+                    case 'gold':
+                        const goldGlow = Math.sin(this.glowPhase) * 0.3 + 0.7;
+                        ctx.shadowColor = '#f1c40f';
+                        ctx.shadowBlur = 10 * goldGlow;
+                        
+                        const goldGradient = ctx.createRadialGradient(screenX, drawY, 0, screenX, drawY, 12);
+                        goldGradient.addColorStop(0, '#f1c40f');
+                        goldGradient.addColorStop(0.7, '#e67e22');
+                        goldGradient.addColorStop(1, '#d68910');
+                        ctx.fillStyle = goldGradient;
+                        ctx.beginPath();
+                        ctx.arc(screenX, drawY, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.shadowBlur = 0;
+                        // Gold shine
+                        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                        ctx.beginPath();
+                        ctx.arc(screenX - 3, drawY - 3, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                        
+                    case 'gem':
+                        const gemGlow = Math.sin(this.glowPhase) * 0.4 + 0.6;
+                        ctx.shadowColor = '#9b59b6';
+                        ctx.shadowBlur = 15 * gemGlow;
+                        
+                        const gemGradient = ctx.createLinearGradient(screenX - 12, drawY - 12, screenX + 12, drawY + 12);
+                        gemGradient.addColorStop(0, '#e8daef');
+                        gemGradient.addColorStop(0.5, '#9b59b6');
+                        gemGradient.addColorStop(1, '#7d3c98');
+                        ctx.fillStyle = gemGradient;
+                        
+                        // Draw diamond shape
+                        ctx.beginPath();
+                        ctx.moveTo(screenX, drawY - 12);
+                        ctx.lineTo(screenX + 10, drawY);
+                        ctx.lineTo(screenX, drawY + 12);
+                        ctx.lineTo(screenX - 10, drawY);
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        ctx.shadowBlur = 0;
+                        // Gem facets
+                        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                        ctx.beginPath();
+                        ctx.moveTo(screenX, drawY - 12);
+                        ctx.lineTo(screenX + 3, drawY - 3);
+                        ctx.lineTo(screenX, drawY);
+                        ctx.lineTo(screenX - 3, drawY - 3);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                }
+                
+                // Health bar for damaged resources
+                if (this.health < this.maxHealth) {
+                    const healthPercent = this.health / this.maxHealth;
+                    const barWidth = 30;
+                    const barY = drawY - 25;
+                    
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth, 4);
+                    
+                    const healthGradient = ctx.createLinearGradient(screenX - barWidth/2, barY, screenX + barWidth/2, barY);
+                    healthGradient.addColorStop(0, '#2ecc71');
+                    healthGradient.addColorStop(0.5, '#f39c12');
+                    healthGradient.addColorStop(1, '#e74c3c');
+                    ctx.fillStyle = healthGradient;
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth * healthPercent, 4);
+                    
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(screenX - barWidth/2, barY, barWidth, 4);
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        // Enhanced Animal class with names
+        class Animal {
+            constructor(type, x, y) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.size = { wolf: 28, bear: 40, deer: 32, rabbit: 18 }[type] || 20;
+                this.health = { wolf: 35, bear: 70, deer: 25, rabbit: 12 }[type] || 20;
+                this.maxHealth = this.health;
+                this.speed = { wolf: 2.2, bear: 1.8, deer: 3, rabbit: 3.8 }[type] || 2;
+                this.damage = { wolf: 10, bear: 18, deer: 0, rabbit: 0 }[type] || 0;
+                this.direction = { x: 0, y: 0 };
+                this.target = null;
+                this.lastDirectionChange = 0;
+                this.color = { wolf: '#95a5a6', bear: '#8b4513', deer: '#d35400', rabbit: '#ecf0f1' }[type] || '#7f8c8d';
+                this.isHostile = type === 'wolf' || type === 'bear';
+                this.name = animalNames[type][Math.floor(Math.random() * animalNames[type].length)];
+                this.animFrame = Math.random() * 100;
+                this.lastAttack = 0;
+            }
+            
+            update(deltaTime) {
+                this.animFrame += deltaTime * 0.01;
+                
+                // Simple AI with improved behavior
+                const player = gameState.localPlayer;
+                const distToPlayer = Math.sqrt((player.x - this.x) ** 2 + (player.y - this.y) ** 2);
+                
+                if (this.isHostile && distToPlayer < 120) {
+                    // Chase player aggressively
+                    const dx = player.x - this.x;
+                    const dy = player.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 0) {
+                        this.direction.x = dx / dist;
+                        this.direction.y = dy / dist;
+                    }
+                    
+                    // Attack if close enough
+                    if (distToPlayer < 35 && Date.now() - this.lastAttack > 1500) {
+                        this.lastAttack = Date.now();
+                        const damage = this.damage;
+                        player.health -= damage;
+                        createParticle(player.x, player.y - 30, `-${damage}`, '#e74c3c');
+                        showMessage(`${this.name} attacks!`, '#e74c3c');
+                    }
+                } else if (!this.isHostile && distToPlayer < 100) {
+                    // Flee from player
+                    const dx = this.x - player.x;
+                    const dy = this.y - player.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 0) {
+                        this.direction.x = dx / dist;
+                        this.direction.y = dy / dist;
+                    }
+                } else {
+                    // Wander randomly
+                    if (Date.now() - this.lastDirectionChange > 3000 + Math.random() * 2000) {
+                        this.direction.x = (Math.random() - 0.5) * 2;
+                        this.direction.y = (Math.random() - 0.5) * 2;
+                        this.lastDirectionChange = Date.now();
+                    }
+                }
+                
+                // Move with animation
+                const moveSpeed = this.speed * (1 + Math.sin(this.animFrame * 2) * 0.1);
+                this.x += this.direction.x * moveSpeed;
+                this.y += this.direction.y * moveSpeed;
+                
+                // Keep in bounds
+                this.x = Math.max(this.size/2, Math.min(config.world.width - this.size/2, this.x));
+                this.y = Math.max(this.size/2, Math.min(config.world.height - this.size/2, this.y));
+            }
+            
+            draw(ctx) {
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                if (screenX < -100 || screenX > gameState.canvas.width + 100 || 
+                    screenY < -100 || screenY > gameState.canvas.height + 100) {
+                    return;
+                }
+                
+                ctx.save();
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.ellipse(screenX, screenY + this.size/2 + 2, this.size/2, this.size/4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Body animation
+                const bounce = Math.sin(this.animFrame) * 2;
+                const drawY = screenY + bounce;
+                
+                // Body gradient
+                const gradient = ctx.createRadialGradient(screenX, drawY, 0, screenX, drawY, this.size/2);
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(1, this.darkenColor(this.color, 0.3));
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(screenX, drawY, this.size/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Body outline
+                ctx.strokeStyle = this.isHostile ? '#e74c3c' : '#2ecc71';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Eyes with direction
+                const eyeOffsetX = this.direction.x * 3;
+                const eyeOffsetY = this.direction.y * 3;
+                
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(screenX - 4 + eyeOffsetX, drawY - 3 + eyeOffsetY, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(screenX + 4 + eyeOffsetX, drawY - 3 + eyeOffsetY, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Pupils
+                ctx.fillStyle = this.isHostile ? '#e74c3c' : '#2c3e50';
+                ctx.beginPath();
+                ctx.arc(screenX - 4 + eyeOffsetX, drawY - 3 + eyeOffsetY, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(screenX + 4 + eyeOffsetX, drawY - 3 + eyeOffsetY, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Type-specific features
+                if (this.type === 'bear') {
+                    // Ears
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(screenX - 8, drawY - 8, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(screenX + 8, drawY - 8, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'rabbit') {
+                    // Long ears
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(screenX - 4, drawY - 12, 3, 8, -0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(screenX + 4, drawY - 12, 3, 8, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'deer') {
+                    // Antlers
+                    ctx.strokeStyle = '#8b4513';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(screenX - 6, drawY - 10);
+                    ctx.lineTo(screenX - 12, drawY - 18);
+                    ctx.moveTo(screenX - 8, drawY - 14);
+                    ctx.lineTo(screenX - 14, drawY - 16);
+                    ctx.moveTo(screenX + 6, drawY - 10);
+                    ctx.lineTo(screenX + 12, drawY - 18);
+                    ctx.moveTo(screenX + 8, drawY - 14);
+                    ctx.lineTo(screenX + 14, drawY - 16);
+                    ctx.stroke();
+                }
+                
+                // Name display
+                if (this.isHostile) {
+                    ctx.fillStyle = 'rgba(231, 76, 60, 0.9)';
+                } else {
+                    ctx.fillStyle = 'rgba(46, 204, 113, 0.9)';
+                }
+                ctx.fillRect(screenX - 25, drawY - this.size/2 - 35, 50, 16);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.name, screenX, drawY - this.size/2 - 23);
+                
+                // Health bar
+                if (this.health < this.maxHealth) {
+                    const healthPercent = this.health / this.maxHealth;
+                    const barWidth = this.size + 10;
+                    const barY = drawY - this.size/2 - 15;
+                    
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth, 4);
+                    
+                    const healthGradient = ctx.createLinearGradient(screenX - barWidth/2, barY, screenX + barWidth/2, barY);
+                    if (healthPercent > 0.6) {
+                        healthGradient.addColorStop(0, '#2ecc71');
+                        healthGradient.addColorStop(1, '#27ae60');
+                    } else if (healthPercent > 0.3) {
+                        healthGradient.addColorStop(0, '#f39c12');
+                        healthGradient.addColorStop(1, '#e67e22');
+                    } else {
+                        healthGradient.addColorStop(0, '#e74c3c');
+                        healthGradient.addColorStop(1, '#c0392b');
+                    }
+                    ctx.fillStyle = healthGradient;
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth * healthPercent, 4);
+                    
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(screenX - barWidth/2, barY, barWidth, 4);
+                }
+                
+                ctx.restore();
+            }
+            
+            darkenColor(color, factor) {
+                const hex = color.replace('#', '');
+                const r = Math.max(0, parseInt(hex.substr(0, 2), 16) * (1 - factor));
+                const g = Math.max(0, parseInt(hex.substr(2, 2), 16) * (1 - factor));
+                const b = Math.max(0, parseInt(hex.substr(4, 2), 16) * (1 - factor));
+                return `rgb(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)})`;
+            }
+        }
+        
+        // Enhanced Structure class
+        class Structure {
+            constructor(type, x, y) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.size = 50;
+                this.health = type === 'wall' ? 120 : 60;
+                this.maxHealth = this.health;
+                this.animFrame = 0;
+            }
+            
+            update(deltaTime) {
+                this.animFrame += deltaTime * 0.005;
+                
+                if (this.type === 'campfire') {
+                    // Heal nearby players
+                    const player = gameState.localPlayer;
+                    const dist = Math.sqrt((player.x - this.x) ** 2 + (player.y - this.y) ** 2);
+                    if (dist < 90) {
+                        player.hunger = Math.min(player.maxHunger, player.hunger + 0.15);
+                        
+                        // Create healing particles
+                        if (Math.random() < 0.1) {
+                            createParticle(
+                                this.x + (Math.random() - 0.5) * 40,
+                                this.y - 20 + (Math.random() - 0.5) * 20,
+                                '🔥',
+                                '#2ecc71'
+                            );
+                        }
+                    }
+                }
+            }
+            
+            draw(ctx) {
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                if (screenX < -100 || screenX > gameState.canvas.width + 100 || 
+                    screenY < -100 || screenY > gameState.canvas.height + 100) {
+                    return;
+                }
+                
+                ctx.save();
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.ellipse(screenX, screenY + 20, this.size/2, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (this.type === 'wall') {
+                    // Enhanced wall with stones
+                    const wallGradient = ctx.createLinearGradient(screenX - 25, screenY - 15, screenX + 25, screenY + 15);
+                    wallGradient.addColorStop(0, '#95a5a6');
+                    wallGradient.addColorStop(0.5, '#7f8c8d');
+                    wallGradient.addColorStop(1, '#5d6d7e');
+                    ctx.fillStyle = wallGradient;
+                    ctx.fillRect(screenX - 25, screenY - 15, 50, 30);
+                    
+                    // Stone texture
+                    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                    ctx.fillRect(screenX - 20, screenY - 10, 15, 8);
+                    ctx.fillRect(screenX - 2, screenY - 8, 12, 6);
+                    ctx.fillRect(screenX + 12, screenY - 5, 10, 10);
+                    ctx.fillRect(screenX - 15, screenY + 2, 18, 8);
+                    
+                    // Wall outline
+                    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(screenX - 25, screenY - 15, 50, 30);
+                    
+                } else if (this.type === 'campfire') {
+                    // Enhanced campfire with animation
+                    // Base logs
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(screenX - 12, screenY - 5, 24, 10);
+                    ctx.fillRect(screenX - 5, screenY - 12, 10, 24);
+                    
+                    // Fire animation
+                    const flameHeight = 20 + Math.sin(this.animFrame * 3) * 5;
+                    const flameWidth = 15 + Math.sin(this.animFrame * 2) * 3;
+                    
+                    // Fire gradient
+                    const fireGradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY - flameHeight/2, flameHeight);
+                    fireGradient.addColorStop(0, '#fff');
+                    fireGradient.addColorStop(0.3, '#f1c40f');
+                    fireGradient.addColorStop(0.7, '#e67e22');
+                    fireGradient.addColorStop(1, '#e74c3c');
+                    
+                    ctx.fillStyle = fireGradient;
+                    ctx.beginPath();
+                    ctx.moveTo(screenX - flameWidth/2, screenY);
+                    ctx.quadraticCurveTo(screenX - flameWidth/3, screenY - flameHeight/2, screenX, screenY - flameHeight);
+                    ctx.quadraticCurveTo(screenX + flameWidth/3, screenY - flameHeight/2, screenX + flameWidth/2, screenY);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Smoke particles
+                    if (Math.random() < 0.3) {
+                        createParticle(
+                            screenX + (Math.random() - 0.5) * 10,
+                            screenY - flameHeight - 10,
+                            '💨',
+                            'rgba(200, 200, 200, 0.7)'
+                        );
+                    }
+                    
+                    // Fire glow effect
+                    ctx.shadowColor = '#f39c12';
+                    ctx.shadowBlur = 20;
+                    ctx.fillStyle = 'rgba(241, 196, 15, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(screenX, screenY, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Health bar for damaged structures
+                if (this.health < this.maxHealth) {
+                    const healthPercent = this.health / this.maxHealth;
+                    const barWidth = 50;
+                    const barY = screenY - 30;
+                    
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth, 6);
+                    
+                    const healthGradient = ctx.createLinearGradient(screenX - barWidth/2, barY, screenX + barWidth/2, barY);
+                    if (healthPercent > 0.6) {
+                        healthGradient.addColorStop(0, '#2ecc71');
+                        healthGradient.addColorStop(1, '#27ae60');
+                    } else if (healthPercent > 0.3) {
+                        healthGradient.addColorStop(0, '#f39c12');
+                        healthGradient.addColorStop(1, '#e67e22');
+                    } else {
+                        healthGradient.addColorStop(0, '#e74c3c');
+                        healthGradient.addColorStop(1, '#c0392b');
+                    }
+                    ctx.fillStyle = healthGradient;
+                    ctx.fillRect(screenX - barWidth/2, barY, barWidth * healthPercent, 6);
+                    
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(screenX - barWidth/2, barY, barWidth, 6);
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        // Settings functionality
+function setupSettings() {
+    const settingsGear = document.getElementById('settingsGear');
+    const settingsMenu = document.getElementById('settingsMenu');
+    
+    // Toggle settings menu
+    settingsGear.addEventListener('click', () => {
+        settingsMenu.style.display = settingsMenu.style.display === 'block' ? 'none' : 'block';
+    });
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!settingsMenu.contains(e.target) && e.target !== settingsGear) {
+            settingsMenu.style.display = 'none';
+        }
+    });
+    
+    // Apply settings
+    document.getElementById('joystickSize').addEventListener('input', updateSizes);
+    document.getElementById('buttonSize').addEventListener('input', updateSizes);
+    
+    // Exit game
+document.getElementById('exitGameBtn').addEventListener('click', () => {
+    if (confirm('Are you sure you want to exit the game?')) {
+        // 1. First, close the settings menu
+        settingsMenu.style.display = 'none';
+        
+        // 2. Then, return to main menu and hide the game
+        document.getElementById('startMenu').style.display = 'flex';
+        document.getElementById('gameCanvas').style.display = 'none';
+        document.getElementById('ui').style.display = 'none';
+        document.getElementById('inventory').style.display = 'none';
+        document.getElementById('clock').style.display = 'none';
+        document.getElementById('controls').style.display = 'none';
+        
+        gameState.gameStarted = false;
+    }
+    // If they click "Cancel", we do nothing and the menu stays open
+});
+    
+    function updateSizes() {
+        const joystickSize = document.getElementById('joystickSize').value;
+        const buttonSize = document.getElementById('buttonSize').value;
+        
+        // Apply joystick size
+        document.getElementById('moveJoystick').style.width = joystickSize + 'px';
+        document.getElementById('moveJoystick').style.height = joystickSize + 'px';
+        
+        // Center the knob
+        const knob = document.getElementById('moveKnob');
+        knob.style.top = (joystickSize/2 - parseFloat(knob.style.height)/2) + 'px';
+        knob.style.left = (joystickSize/2 - parseFloat(knob.style.width)/2) + 'px';
+        
+        // Apply button sizes (only to action buttons, not settings gear)
+        document.querySelectorAll('#eatBtn, #craftBtn').forEach(btn => {
+            btn.style.width = buttonSize + 'px';
+            btn.style.height = buttonSize + 'px';
+            btn.style.fontSize = (buttonSize * 0.16) + 'px';
+        });
+    }
+}
+
+// Call this in your initGame() function
+setupSettings();
+
+        // Enhanced Particle class
+        class Particle {
+            constructor(x, y, text, color, velocity = { x: 0, y: -1 }) {
+                this.x = x;
+                this.y = y;
+                this.text = text;
+                this.color = color;
+                this.life = 2000;
+                this.maxLife = 2000;
+                this.velocity = velocity;
+                this.scale = 1;
+                this.rotation = 0;
+            }
+            
+            update(deltaTime) {
+                this.life -= deltaTime;
+                this.x += this.velocity.x * (deltaTime / 16);
+                this.y += this.velocity.y * (deltaTime / 16);
+                this.velocity.y -= 0.1; // Gravity
+                this.rotation += 0.05;
+                
+                const lifePercent = this.life / this.maxLife;
+                this.scale = 0.5 + lifePercent * 0.5;
+                
+                return this.life > 0;
+            }
+            
+            draw(ctx) {
+                const screenX = this.x - gameState.camera.x;
+                const screenY = this.y - gameState.camera.y;
+                
+                const alpha = Math.max(0, this.life / this.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(screenX, screenY);
+                ctx.scale(this.scale, this.scale);
+                ctx.rotate(this.rotation);
+                
+                ctx.fillStyle = this.color;
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+                ctx.lineWidth = 2;
+                ctx.strokeText(this.text, 0, 0);
+                ctx.fillText(this.text, 0, 0);
+                
+                ctx.restore();
+            }
+        }
+        //rotate the screen
+        async function lockOrientation() {
+    try {
+        await screen.orientation.lock("landscape");
+        console.log("Orientation locked!");
+    } catch (err) {
+        console.log("Orientation lock failed:", err);
+    }
+}
+
+document.addEventListener("click", () => {
+    if (screen.orientation) {
+        lockOrientation();
+    }
+});
+//full screen
+function goFullscreenAndLock() {
+    const elem = document.documentElement; // whole page
+
+    // Request fullscreen
+    if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+    } else if (elem.mozRequestFullScreen) { // Firefox
+        elem.mozRequestFullScreen();
+    } else if (elem.webkitRequestFullscreen) { // Chrome, Safari, Opera
+        elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { // IE/Edge
+        elem.msRequestFullscreen();
+    }
+
+    // Try to lock orientation
+    if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(err => {
+            console.warn("Orientation lock failed:", err);
+        });
+    }
+}
+
+// Example: call it when player clicks "Single Player"
+document.getElementById("singlePlayerBtn").addEventListener("click", () => {
+    goFullscreenAndLock();
+    // your existing game-start code here...
+});
+
+        // Day/Night cycle functions
+        function initDayNightCycle() {
+            gameState.dayNightCycle.cycleStartTime = Date.now();
+            gameState.dayNightCycle.currentTime = 0;
+        }
+
+        function updateDayNightCycle(deltaTime) {
+            if (gameState.isPaused) return;
+            
+            const cycle = gameState.dayNightCycle;
+            
+            // Update current time
+            cycle.currentTime += deltaTime;
+            
+            // Check if we completed a full cycle
+            if (cycle.currentTime >= config.dayNight.totalCycle) {
+                cycle.currentTime = 0;
+                cycle.daysSurvived++;
+                showMessage(`🌅 Day ${cycle.daysSurvived + 1} begins!`, '#f1c40f');
+            }
+            
+            // Determine time of day
+            const wasNight = cycle.isNight;
+            
+            if (cycle.currentTime < config.dayNight.dayDuration) {
+                // Day time
+                cycle.isNight = false;
+                cycle.timeOfDay = 'day';
+            } else {
+                // Night time
+                cycle.isNight = true;
+                cycle.timeOfDay = 'night';
+                
+                // First night transition
+                if (!wasNight) {
+                    showMessage('🌙 Night falls... The Corruptor awakens!', '#8e44ad');
+                    createParticle(gameState.localPlayer.x, gameState.localPlayer.y - 50, '🌙 THE Corruptor HUNTS!', '#8e44ad');
+                    
+                    // Show night warning
+                    showCorruptorWarning();
+                }
+            }
+            
+            // Transition states for smooth visual changes
+            const transitionTime = 10000; // 10 seconds before/after night
+            const dayEnd = config.dayNight.dayDuration - transitionTime;
+            const nightEnd = config.dayNight.dayDuration + config.dayNight.nightDuration - transitionTime;
+            
+            if (cycle.currentTime > dayEnd && cycle.currentTime < config.dayNight.dayDuration) {
+                cycle.timeOfDay = 'dusk';
+            } else if (cycle.currentTime > nightEnd) {
+                cycle.timeOfDay = 'dawn';
+            }
+        }
+
+        function showCorruptorWarning() {
+            const warning = document.createElement('div');
+            warning.className = 'Corruptor-warning-ingame';
+            warning.innerHTML = '🌙 NIGHT HAS FALLEN 🌙<br>👹 THE Corruptor HUNTS 👹<br>🔥 SEEK SHELTER NOW! 🔥';
+            document.body.appendChild(warning);
+            
+            setTimeout(() => {
+                if (warning.parentNode) {
+                    warning.parentNode.removeChild(warning);
+                }
+            }, 4000);
+        }
+
+        function getTimeOfDayString() {
+            const cycle = gameState.dayNightCycle;
+            
+            if (cycle.isNight) {
+                const nightTime = cycle.currentTime - config.dayNight.dayDuration;
+                const nightMinutes = Math.floor(nightTime / 60000);
+                const nightSeconds = Math.floor((nightTime % 60000) / 1000);
+                return `🌙 Night ${String(nightMinutes).padStart(2, '0')}:${String(nightSeconds).padStart(2, '0')}`;
+            } else {
+                const dayMinutes = Math.floor(cycle.currentTime / 60000);
+                const daySeconds = Math.floor((cycle.currentTime % 60000) / 1000);
+                return `☀️ Day ${String(dayMinutes).padStart(2, '0')}:${String(daySeconds).padStart(2, '0')}`;
+            }
+        }
+
+        function getTimeRemainingString() {
+            const cycle = gameState.dayNightCycle;
+            
+            if (cycle.isNight) {
+                const nightTimeLeft = config.dayNight.totalCycle - cycle.currentTime;
+                const minutes = Math.floor(nightTimeLeft / 60000);
+                const seconds = Math.floor((nightTimeLeft % 60000) / 1000);
+                return `🌅 Dawn in ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            } else {
+                const dayTimeLeft = config.dayNight.dayDuration - cycle.currentTime;
+                const minutes = Math.floor(dayTimeLeft / 60000);
+                const seconds = Math.floor((dayTimeLeft % 60000) / 1000);
+                return `🌙 Night in ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+
+        // Enhanced background rendering with day/night cycle
+        function drawBackground(ctx) {
+            const cycle = gameState.dayNightCycle;
+            const canvas = gameState.canvas;
+            
+            let gradient;
+            
+            switch (cycle.timeOfDay) {
+              case 'day':
+    // Green day colors only
+    gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#98FB98'); // Pale green
+    gradient.addColorStop(0.4, '#90EE90'); // Light green
+    gradient.addColorStop(0.7, '#7CB342'); // Medium green
+    gradient.addColorStop(1, '#4CAF50'); // Darker green
+    break;
+                
+                    case 'dusk':
+    // dusk colors - tan/warm only
+    gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#F5DEB3'); // Wheat
+    gradient.addColorStop(0.4, '#DDB892'); // Light tan
+    gradient.addColorStop(0.7, '#D2B48C'); // Tan
+    gradient.addColorStop(1, '#BC9A6A'); // Darker tan
+    break;
+                
+                    
+                case 'night':
+                    // Dark night colors
+                    gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, '#1a1a2e'); // Dark blue
+                    gradient.addColorStop(0.5, '#16213e'); // Darker blue
+                    gradient.addColorStop(1, '#0f3460'); // Very dark blue
+                    break;
+                    
+                case 'dawn':
+    // Dawn colors - tan/warm only
+    gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#F5DEB3'); // Wheat
+    gradient.addColorStop(0.4, '#DDB892'); // Light tan
+    gradient.addColorStop(0.7, '#D2B48C'); // Tan
+    gradient.addColorStop(1, '#BC9A6A'); // Darker tan
+    break;
+                    
+            }
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add stars during night
+            if (cycle.isNight) {
+                drawStars(ctx);
+            }
+        }
+
+        function drawStars(ctx) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            const starCount = 50;
+            
+            // Use deterministic positions so stars don't flicker
+            for (let i = 0; i < starCount; i++) {
+                const x = (i * 123.456) % gameState.canvas.width;
+                const y = (i * 78.9) % (gameState.canvas.height * 0.6); // Only in upper part
+                const size = Math.sin(i + gameState.dayNightCycle.currentTime * 0.001) * 0.5 + 1;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+         function updateSafetyStatus() {
+    const player = gameState.localPlayer;
+    const safetyStatus = document.getElementById('safetyStatus');
+    
+    if (!player || !gameState.dayNightCycle.isNight) {
+        safetyStatus.style.display = 'none';
+        return;
+    }
+    
+    // Check if player is safe from Corruptor (only campfires now)
+    let isSafe = false;
+    for (const structure of gameState.structures) {
+        const dist = Math.sqrt((player.x - structure.x) ** 2 + (player.y - structure.y) ** 2);
+        if (structure.type === 'campfire' && dist < 80) {
+            isSafe = true;
+            break;
+        }
+    }
+         }
+        
+        
+        // Game functions
+        function startGame() {
+            // Hide menu and show game
+            document.getElementById('startMenu').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui').style.display = 'block';
+            document.getElementById('inventory').style.display = 'block';
+            document.getElementById('clock').style.display = 'block';
+            document.getElementById('controls').style.display = 'flex';
+            
+            gameState.gameStarted = true;
+            initGame();
+        }
+        
+        function initGame() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Create player at center of world
+            gameState.localPlayer = new Player(
+                gameState.playerId,
+                config.world.width / 2,
+                config.world.height / 2,
+                true
+            );
+            gameState.players[gameState.playerId] = gameState.localPlayer;
+            
+            // Create Corruptor
+            gameState.Corruptor = new Corruptor();
+            
+            // Set initial camera position
+            updateCamera();
+            
+            // Initialize day/night cycle
+            initDayNightCycle();
+            
+            // Generate world
+            generateWorld();
+            
+            // Setup controls
+            setupControls();
+            setupCrafting();
+            
+            // Start game loop
+            gameState.lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+            
+            // Welcome message
+            showMessage('🌟 Welcome to Wilderness Survival! 🌟', '#3498db');
+        }
+        
+        function resizeCanvas() {
+            gameState.canvas.width = window.innerWidth;
+            gameState.canvas.height = window.innerHeight;
+        }
+        
+        function generateWorld() {
+            // Clear existing
+            gameState.resources = [];
+            gameState.animals = [];
+            gameState.structures = [];
+            
+            // Generate trees
+            for (let i = 0; i < config.spawning.trees.count; i++) {
+                gameState.resources.push(new Resource(
+                    'tree',
+                    Math.random() * config.world.width,
+                    Math.random() * config.world.height
+                ));
+            }
+            
+            // Generate bushes
+            for (let i = 0; i < config.spawning.bushes.count; i++) {
+                gameState.resources.push(new Resource(
+                    'bush',
+                    Math.random() * config.world.width,
+                    Math.random() * config.world.height
+                ));
+            }
+            
+            // Generate stones
+            for (let i = 0; i < config.spawning.stones.count; i++) {
+                gameState.resources.push(new Resource(
+                    'stone',
+                    Math.random() * config.world.width,
+                    Math.random() * config.world.height
+                ));
+            }
+            
+            // Generate gold
+            for (let i = 0; i < config.spawning.golds.count; i++) {
+                gameState.resources.push(new Resource(
+                    'gold',
+                    Math.random() * config.world.width,
+                    Math.random() * config.world.height
+                ));
+            }
+            
+            // Generate gems
+            for (let i = 0; i < config.spawning.gems.count; i++) {
+                gameState.resources.push(new Resource(
+                    'gem',
+                    Math.random() * config.world.width,
+                    Math.random() * config.world.height
+                ));
+            }
+            
+            // Generate some initial animals
+            spawnAnimal('wolf', 4);
+            spawnAnimal('bear', 2);
+            spawnAnimal('deer', 6);
+            spawnAnimal('rabbit', 10);
+        }
+        
+        function spawnAnimal(type, count) {
+            const existing = gameState.animals.filter(a => a.type === type).length;
+            const maxCount = config.spawning.animals[type].max;
+            
+            if (existing < maxCount) {
+                const toSpawn = Math.min(count, maxCount - existing);
+                for (let i = 0; i < toSpawn; i++) {
+                    gameState.animals.push(new Animal(
+                        type,
+                        Math.random() * config.world.width,
+                        Math.random() * config.world.height
+                    ));
+                }
+            }
+        }
+        
+        function updateCamera() {
+            const player = gameState.localPlayer;
+            gameState.camera.x = player.x - gameState.canvas.width / 2;
+            gameState.camera.y = player.y - gameState.canvas.height / 2;
+            
+            // Smooth camera movement
+            gameState.camera.x = Math.max(0, Math.min(config.world.width - gameState.canvas.width, gameState.camera.x));
+            gameState.camera.y = Math.max(0, Math.min(config.world.height - gameState.canvas.height, gameState.camera.y));
+        }
+        
+        function setupControls() {
+            const moveJoystick = document.getElementById('moveJoystick');
+            const moveKnob = document.getElementById('moveKnob');
+            
+            let joystickActive = false;
+            let joystickStartX = 0;
+            let joystickStartY = 0;
+            const joystickRadius = 55;
+            
+            function handleStart(e) {
+                e.preventDefault();
+                const rect = moveJoystick.getBoundingClientRect();
+                joystickStartX = rect.left + rect.width / 2;
+                joystickStartY = rect.top + rect.height / 2;
+                joystickActive = true;
+                
+                const touch = e.touches ? e.touches[0] : e;
+                updateJoystick(touch.clientX, touch.clientY);
+            }
+            
+            function handleMove(e) {
+                if (!joystickActive) return;
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                updateJoystick(touch.clientX, touch.clientY);
+            }
+            
+            function handleEnd(e) {
+                e.preventDefault();
+                joystickActive = false;
+                moveKnob.style.transform = 'translate(32.5px, 32.5px)';
+                if (gameState.localPlayer) {
+                    gameState.localPlayer.direction = { x: 0, y: 0 };
+                }
+            }
+            
+            function updateJoystick(clientX, clientY) {
+                const dx = clientX - joystickStartX;
+                const dy = clientY - joystickStartY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                let knobX = dx;
+                let knobY = dy;
+                
+                if (distance > joystickRadius) {
+                    knobX = (dx / distance) * joystickRadius;
+                    knobY = (dy / distance) * joystickRadius;
+                }
+                
+                moveKnob.style.transform = `translate(${knobX + 32.5}px, ${knobY + 32.5}px)`;
+                
+                if (gameState.localPlayer) {
+                    gameState.localPlayer.direction = {
+                        x: knobX / joystickRadius,
+                        y: knobY / joystickRadius
+                    };
+                }
+            }
+            
+            // Touch events
+            moveJoystick.addEventListener('touchstart', handleStart);
+            moveJoystick.addEventListener('mousedown', handleStart);
+            moveJoystick.addEventListener('touchmove', handleMove, { passive: false });
+            moveJoystick.addEventListener('touchend', handleEnd);
+            document.addEventListener('mousemove', handleMove);
+            document.addEventListener('mouseup', handleEnd);
+            
+            // Button events
+            document.getElementById('eatBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (gameState.localPlayer) {
+                    gameState.localPlayer.eatFood();
+                }
+            });
+            
+            document.getElementById('craftBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                toggleCrafting();
+            });
+            
+            // Mouse events for desktop
+            document.getElementById('eatBtn').addEventListener('click', () => {
+                if (gameState.localPlayer) {
+                    gameState.localPlayer.eatFood();
+                }
+            });
+            document.getElementById('craftBtn').addEventListener('click', toggleCrafting);
+            
+            // Canvas click events for gathering and building
+            gameState.canvas.addEventListener('click', handleCanvasClick);
+            gameState.canvas.addEventListener('touchstart', handleCanvasTouch);
+            
+            // Keyboard controls
+            const keys = {};
+            
+            document.addEventListener('keydown', (e) => {
+                keys[e.key.toLowerCase()] = true;
+                
+                if (e.key === ' ') {
+                    e.preventDefault();
+                } else if (e.key.toLowerCase() === 'c') {
+                    toggleCrafting();
+                } else if (e.key.toLowerCase() === 'e') {
+                    if (gameState.localPlayer) {
+                        gameState.localPlayer.eatFood();
+                    }
+                } else if (e.key.toLowerCase() === 'p' || e.key === 'Escape') {
+                    togglePause();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                keys[e.key.toLowerCase()] = false;
+            });
+            
+            // Update movement from keyboard
+            setInterval(() => {
+                if (!gameState.localPlayer) return;
+                
+                let x = 0, y = 0;
+                if (keys['w'] || keys['arrowup']) y -= 1;
+                if (keys['s'] || keys['arrowdown']) y += 1;
+                if (keys['a'] || keys['arrowleft']) x -= 1;
+                if (keys['d'] || keys['arrowright']) x += 1;
+                
+                if (x !== 0 || y !== 0) {
+                    gameState.localPlayer.direction = { x, y };
+                } else if (!joystickActive) {
+                    gameState.localPlayer.direction = { x: 0, y: 0 };
+                }
+            }, 16);
+        }
+
+        function handleCanvasClick(e) {
+    if (gameState.isPaused) return;
+    
+    const rect = gameState.canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+    
+    handleWorldInteraction(clickX, clickY);
+}
+
+function handleCanvasTouch(e) {
+    if (gameState.isPaused) return;
+    e.preventDefault(); // Prevent default touch behavior
+    
+    const rect = gameState.canvas.getBoundingClientRect();
+    const touch = e.touches[0] || e.changedTouches[0];
+    const touchX = touch.clientX - rect.left;
+    const touchY = touch.clientY - rect.top;
+    
+    handleWorldInteraction(touchX, touchY);
+}
+
+        function handleWorldInteraction(screenX, screenY) {
+            if (!gameState.localPlayer) return;
+            
+            // Convert screen coordinates to world coordinates
+            const worldX = screenX + gameState.camera.x;
+            const worldY = screenY + gameState.camera.y;
+            
+            // If we have a selected structure, try to build it
+            if (gameState.localPlayer.selectedStructure) {
+                attemptBuild(worldX, worldY);
+                return;
+            }
+            
+            // Otherwise, try to gather resources or attack animals in range
+            attemptGatherInRange();
+        }
+        
+        function attemptBuild(worldX, worldY) {
+            const player = gameState.localPlayer;
+            const structureType = player.selectedStructure;
+            const recipe = config.items[structureType];
+            
+            // Check if location is clear
+            let canBuild = true;
+            for (const structure of gameState.structures) {
+                const dist = Math.sqrt((structure.x - worldX) ** 2 + (structure.y - worldY) ** 2);
+                if (dist < 70) {
+                    canBuild = false;
+                    break;
+                }
+            }
+            
+            // Check if too close to resources
+            if (canBuild) {
+                for (const resource of gameState.resources) {
+                    const dist = Math.sqrt((resource.x - worldX) ** 2 + (resource.y - worldY) ** 2);
+                    if (dist < 50) {
+                        canBuild = false;
+                        break;
+                    }
+                }
+            }
+            
+            // Check world bounds
+            if (canBuild && (worldX < 50 || worldX > config.world.width - 50 || 
+                worldY < 50 || worldY > config.world.height - 50)) {
+                canBuild = false;
+            }
+            
+            if (canBuild) {
+                // Check if player has enough resources
+                if (player.inventory.wood >= recipe.wood && player.inventory.stone >= recipe.stone) {
+                    player.inventory.wood -= recipe.wood;
+                    player.inventory.stone -= recipe.stone;
+                    
+                    // Calculate direction from player to build location
+                    const dx = worldX - player.x;
+                    const dy = worldY - player.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 0) {
+                        player.direction.x = dx / dist;
+                        player.direction.y = dy / dist;
+                    }
+                    
+                    gameState.structures.push(new Structure(structureType, worldX, worldY));
+                    player.addXp(40);
+                    showMessage(`🏗️ Built ${structureType} at chosen location!`, '#9b59b6');
+                    createParticle(worldX, worldY - 40, '🏗️ BUILT!', '#9b59b6');
+                    player.selectedStructure = null;
+                    updateUI();
+                } else {
+                    showMessage('❌ Not enough resources to build!', '#e74c3c');
+                    player.selectedStructure = null;
+                }
+            } else {
+                showMessage('❌ Cannot build here! Find clear space.', '#e74c3c');
+                player.selectedStructure = null;
+            }
+        }
+
+        function attemptGatherInRange() {
+            const player = gameState.localPlayer;
+            let actionTaken = false;
+            
+            // Check resources first
+            for (let i = gameState.resources.length - 1; i >= 0; i--) {
+                const resource = gameState.resources[i];
+                const dist = Math.sqrt((player.x - resource.x) ** 2 + (player.y - resource.y) ** 2);
+                
+                if (dist < config.player.gatherRange) {
+                    // Calculate efficiency
+                    let efficiency = 1;
+                    if (player.equipment.tool) {
+                        if ((resource.type === 'tree' && player.equipment.tool === 'axe') ||
+                            ((resource.type === 'stone' || resource.type === 'gold' || resource.type === 'gem') && player.equipment.tool === 'pickaxe')) {
+                            efficiency = config.items[player.equipment.tool].efficiency;
+                        }
+                    }
+                    
+                    const damage = Math.ceil(efficiency);
+                    resource.health -= damage;
+                    
+                    // Visual feedback
+                    createParticle(resource.x, resource.y - 30, `-${damage}`, '#e67e22');
+                    
+                    if (resource.health <= 0) {
+                        // Add to inventory
+                        const baseAmount = 2;
+                        const amount = Math.floor(baseAmount * efficiency) + Math.floor(Math.random() * 2);
+                        
+                        if (resource.type === 'tree') {
+                            player.inventory.wood += amount;
+                            createParticle(resource.x, resource.y, `+${amount} Wood`, '#8b4513');
+                        } else if (resource.type === 'bush') {
+                            player.inventory.food += amount;
+                            createParticle(resource.x, resource.y, `+${amount} Food`, '#e74c3c');
+                        } else if (resource.type === 'stone') {
+                            player.inventory.stone += amount;
+                            createParticle(resource.x, resource.y, `+${amount} Stone`, '#7f8c8d');
+                        } else if (resource.type === 'gold') {
+                            const goldAmount = Math.floor(1 * efficiency);
+                            player.inventory.gold += goldAmount;
+                            createParticle(resource.x, resource.y, `+${goldAmount} Gold`, '#f1c40f');
+                        } else if (resource.type === 'gem') {
+                            const gemAmount = Math.floor(1 * efficiency);
+                            player.inventory.gems += gemAmount;
+                            createParticle(resource.x, resource.y, `+${gemAmount} Gems`, '#9b59b6');
+                        }
+                        
+                        player.addXp(15);
+                        gameState.resources.splice(i, 1);
+                        
+                        // Respawn after delay
+                        const respawnTime = config.spawning[resource.type + 's'].respawn;
+                        setTimeout(() => {
+                            if (gameState.gameStarted) {
+                                gameState.resources.push(new Resource(
+                                    resource.type,
+                                    Math.random() * config.world.width,
+                                    Math.random() * config.world.height
+                                ));
+                            }
+                        }, respawnTime);
+                    }
+                    
+                    actionTaken = true;
+                    break;
+                }
+            }
+            
+            // Check animals if no resource found
+            if (!actionTaken) {
+                for (let i = gameState.animals.length - 1; i >= 0; i--) {
+                    const animal = gameState.animals[i];
+                    const dist = Math.sqrt((player.x - animal.x) ** 2 + (player.y - animal.y) ** 2);
+                    
+                    if (dist < config.player.attackRange && player.canAttack()) {
+                        if (player.attack()) {
+                            let damage = config.player.baseDamage;
+                            if (player.equipment.weapon === 'sword') {
+                                damage *= config.items.sword.damage;
+                            }
+                            
+                            animal.health -= damage;
+                            createParticle(animal.x, animal.y - 25, `-${damage} ⚔️`, '#e74c3c');
+                            
+                            if (animal.health <= 0) {
+                                const foodAmount = { wolf: 6, bear: 12, deer: 10, rabbit: 4 }[animal.type] || 5;
+                                player.inventory.food += foodAmount;
+                                player.addXp(30);
+                                player.kills++;
+                                
+                                createParticle(animal.x, animal.y, `+${foodAmount} Food`, '#e74c3c');
+                                createParticle(animal.x, animal.y - 30, `💀 ${animal.name} defeated!`, '#95a5a6');
+                                showMessage(`💀 Defeated ${animal.name}!`, '#e74c3c');
+                                
+                                gameState.animals.splice(i, 1);
+                            } else {
+                                showMessage(`⚔️ Attacked ${animal.name}!`, '#f39c12');
+                            }
+                            
+                            actionTaken = true;
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            if (!actionTaken) {
+                showMessage('🔍 Nothing in range to gather!', '#95a5a6');
+            }
+            
+            updateUI();
+        }
+        
+        function setupCrafting() {
+    const craftItems = ['axe', 'pickaxe', 'sword', 'campfire', 'wall'];
+    
+    craftItems.forEach(item => {
+        const element = document.getElementById(`craft-${item}`);
+        if (!element) return;
+
+        // For desktop clicks
+        element.addEventListener('click', () => craftItem(item));
+
+        // For touch devices
+        let touchStartTime = 0;
+        let touchStartY = 0;
+        let isScrolling = false;
+
+        element.addEventListener('touchstart', (e) => {
+            touchStartTime = Date.now();
+            touchStartY = e.touches[0].clientY;
+            isScrolling = false;
+        });
+
+        element.addEventListener('touchmove', (e) => {
+            const diffY = Math.abs(e.touches[0].clientY - touchStartY);
+            if (diffY > 10) {
+                isScrolling = true; // user is scrolling
+            }
+        });
+
+        element.addEventListener('touchend', (e) => {
+            const touchDuration = Date.now() - touchStartTime;
+            if (!isScrolling && touchDuration < 300) {
+                craftItem(item); // only craft on tap, not scroll or long touch
+            }
+        });
+    });
+
+    // Smooth scrolling for the crafting menu
+    const craftingMenu = document.getElementById('crafting');
+if (craftingMenu) {
+    let startY = 0;
+    let scrollStart = 0;
+
+    craftingMenu.addEventListener('touchstart', e => {
+        startY = e.touches[0].clientY;
+        scrollStart = craftingMenu.scrollTop;
+    });
+
+    craftingMenu.addEventListener('touchmove', e => {
+        const currentY = e.touches[0].clientY;
+        const diff = startY - currentY;
+
+        // Smoothly scroll by adjusting scrollTop
+        craftingMenu.scrollTop = scrollStart + diff;
+    });
+}
+}
+        
+        function toggleCrafting() {
+    const crafting = document.getElementById('crafting');
+    const isVisible = crafting.style.display === 'block'; // Check if it's currently shown
+    
+    // Toggle the menu: if visible, hide it. If hidden, show it.
+    if (isVisible) {
+        crafting.style.display = 'none';
+        showMessage('⚒️ Crafting Menu Closed', '#95a5a6'); // Optional message for closing
+    } else {
+        crafting.style.display = 'block';
+        showMessage('⚒️ Crafting Menu Opened', '#f39c12');
+    }
+}
+
+        function craftItem(itemType) {
+            const player = gameState.localPlayer;
+            const recipe = config.items[itemType];
+            
+            if (!recipe) return;
+            
+            if (itemType === 'campfire' || itemType === 'wall') {
+                // For structures, just select them without deducting resources
+                // Resources will be deducted when actually building
+                player.selectedStructure = itemType;
+                showMessage(`🏗️ Ready to build ${itemType}! Click anywhere to place it.`, '#9b59b6');
+                toggleCrafting();
+                return;
+            }
+            
+            // For tools and weapons, check and deduct resources immediately
+            if (player.inventory.wood >= recipe.wood && player.inventory.stone >= recipe.stone) {
+                player.inventory.wood -= recipe.wood;
+                player.inventory.stone -= recipe.stone;
+                
+                if (itemType === 'axe' || itemType === 'pickaxe') {
+                    player.equipment.tool = itemType;
+                    showMessage(`🔧 Crafted ${itemType}! Tool equipped!`, '#2ecc71');
+                } else if (itemType === 'sword') {
+                    player.equipment.weapon = itemType;
+                    showMessage(`⚔️ Crafted sword! Weapon equipped!`, '#2ecc71');
+                }
+                
+                player.addXp(25);
+                createParticle(player.x, player.y - 40, '✨ CRAFTED! ✨', '#f1c40f');
+                updateUI();
+            } else {
+                showMessage('❌ Not enough resources!', '#e74c3c');
+            }
+        }
+        
+        function createParticle(x, y, text, color) {
+            const velocity = {
+                x: (Math.random() - 0.5) * 2,
+                y: -2 - Math.random() * 2
+            };
+            gameState.particles.push(new Particle(x, y, text, color, velocity));
+        }
+        
+        function showMessage(text, color = '#ffffff') {
+            const player = gameState.localPlayer;
+            if (player) {
+                createParticle(player.x, player.y - 50, text, color);
+            }
+        }
+        
+        function updateUI() {
+            const player = gameState.localPlayer;
+            if (!player) return;
+            
+            // Update stats
+            document.getElementById('health').textContent = Math.floor(player.health);
+            document.getElementById('hunger').textContent = Math.floor(player.hunger);
+            document.getElementById('level').textContent = player.level;
+            document.getElementById('xp').textContent = `${Math.floor(player.xp)}/${player.nextLevelXp}`;
+            document.getElementById('score').textContent = player.score;
+            document.getElementById('kills').textContent = player.kills;
+            
+            // Update progress bars
+            document.getElementById('health-bar').style.width = `${(player.health / player.maxHealth) * 100}%`;
+            document.getElementById('hunger-bar').style.width = `${(player.hunger / player.maxHunger) * 100}%`;
+            document.getElementById('xp-bar').style.width = `${(player.xp / player.nextLevelXp) * 100}%`;
+            
+            // Update inventory
+            document.getElementById('wood').textContent = player.inventory.wood;
+            document.getElementById('food').textContent = player.inventory.food;
+            document.getElementById('stone').textContent = player.inventory.stone;
+            document.getElementById('gold').textContent = player.inventory.gold;
+            document.getElementById('gems').textContent = player.inventory.gems;
+            
+            // Update clock
+            document.getElementById('timeDisplay').textContent = getTimeOfDayString();
+            document.getElementById('timeRemaining').textContent = getTimeRemainingString();
+            document.getElementById('daysSurvived').textContent = `Days Survived: ${gameState.dayNightCycle.daysSurvived}`;
+            
+            // Update cycle progress
+            const progress = gameState.dayNightCycle.currentTime / config.dayNight.totalCycle;
+            document.getElementById('cycleProgress').style.width = `${progress * 100}%`;
+            document.getElementById('cycleProgress').style.background = gameState.dayNightCycle.isNight ? '#8e44ad' : '#f39c12';
+            
+            // Update UI panel colors for night
+            const panels = document.querySelectorAll('.ui-panel');
+            panels.forEach(panel => {
+                if (gameState.dayNightCycle.isNight) {
+                    panel.classList.add('night-panel');
+                } else {
+                    panel.classList.remove('night-panel');
+                }
+            });
+        }
+        
+        function spawnAnimalsSlowly() {
+            // Only spawn occasionally to avoid lag
+            if (Math.random() < 0.15) { // 15% chance per check
+                Object.entries(config.spawning.animals).forEach(([type, config]) => {
+                    if (Math.random() < config.spawnChance * 2) { // Slightly higher spawn rate
+                        spawnAnimal(type, 1);
+                    }
+                });
+            }
+        }
+        
+        function gameLoop(timestamp) {
+            if (gameState.isPaused) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            const deltaTime = timestamp - gameState.lastTime;
+            gameState.lastTime = timestamp;
+            
+            // Update day/night cycle
+            updateDayNightCycle(deltaTime);
+            
+            // Update camera to follow player
+            updateCamera();
+            
+            // Update all entities
+            Object.values(gameState.players).forEach(player => player.update(deltaTime));
+            gameState.animals.forEach(animal => animal.update(deltaTime));
+            gameState.structures.forEach(structure => structure.update(deltaTime));
+            gameState.resources.forEach(resource => resource.update(deltaTime));
+            gameState.particles = gameState.particles.filter(particle => particle.update(deltaTime));
+            
+            // Update Corruptor
+            if (gameState.Corruptor) {
+                gameState.Corruptor.update(deltaTime);
+            }
+            
+            // Spawn animals slowly
+            spawnAnimalsSlowly();
+            
+            // Draw background with day/night cycle
+            drawBackground(gameState.ctx);
+            
+            // Draw all game objects in proper order
+            gameState.resources.forEach(resource => resource.draw(gameState.ctx));
+            gameState.structures.forEach(structure => structure.draw(gameState.ctx));
+            gameState.animals.forEach(animal => animal.draw(gameState.ctx));
+            Object.values(gameState.players).forEach(player => player.draw(gameState.ctx));
+            
+            // Draw Corruptor (on top of everything)
+            if (gameState.Corruptor) {
+                gameState.Corruptor.draw(gameState.ctx);
+            }
+            
+            gameState.particles.forEach(particle => particle.draw(gameState.ctx));
+            
+            // Draw building preview
+            if (gameState.localPlayer && gameState.localPlayer.selectedStructure) {
+                // Show building preview message
+                gameState.ctx.save();
+                gameState.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                gameState.ctx.fillRect(gameState.canvas.width / 2 - 200, 50, 400, 40);
+                gameState.ctx.strokeStyle = '#9b59b6';
+                gameState.ctx.lineWidth = 2;
+                gameState.ctx.strokeRect(gameState.canvas.width / 2 - 200, 50, 400, 40);
+                
+                gameState.ctx.fillStyle = '#9b59b6';
+                gameState.ctx.font = 'bold 16px Arial';
+                gameState.ctx.textAlign = 'center';
+                gameState.ctx.fillText(
+                    `Click anywhere to place ${gameState.localPlayer.selectedStructure}`,
+                    gameState.canvas.width / 2,
+                    75
+                );
+                gameState.ctx.restore();
+            }
+            
+            // Draw minimap
+            drawMinimap();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        function drawMinimap() {
+            const minimapSize = 150;
+            const minimapX = gameState.canvas.width - minimapSize - 20;
+            const minimapY = gameState.canvas.height - minimapSize - 20;
+            
+            gameState.ctx.save();
+            
+            // Minimap background
+            gameState.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            gameState.ctx.fillRect(minimapX, minimapY, minimapSize, minimapSize);
+            
+            // Minimap border
+            gameState.ctx.strokeStyle = gameState.dayNightCycle.isNight ? '#8e44ad' : 'rgba(255, 255, 255, 0.8)';
+            gameState.ctx.lineWidth = 2;
+            gameState.ctx.strokeRect(minimapX, minimapY, minimapSize, minimapSize);
+            
+            // Scale factors
+            const scaleX = minimapSize / config.world.width;
+            const scaleY = minimapSize / config.world.height;
+            
+            // Draw player on minimap
+            if (gameState.localPlayer) {
+                const playerX = minimapX + gameState.localPlayer.x * scaleX;
+                const playerY = minimapY + gameState.localPlayer.y * scaleY;
+                
+                gameState.ctx.fillStyle = '#3498db';
+                gameState.ctx.beginPath();
+                gameState.ctx.arc(playerX, playerY, 3, 0, Math.PI * 2);
+                gameState.ctx.fill();
+                
+                // Player direction indicator
+                gameState.ctx.strokeStyle = '#3498db';
+                gameState.ctx.lineWidth = 1;
+                gameState.ctx.beginPath();
+                gameState.ctx.moveTo(playerX, playerY);
+                gameState.ctx.lineTo(
+                    playerX + gameState.localPlayer.direction.x * 8,
+                    playerY + gameState.localPlayer.direction.y * 8
+                );
+                gameState.ctx.stroke();
+            }
+            
+            // Draw Corruptor on minimap
+            if (gameState.Corruptor && gameState.Corruptor.isActive) {
+                const CorruptorX = minimapX + gameState.Corruptor.x * scaleX;
+                const CorruptorY = minimapY + gameState.Corruptor.y * scaleY;
+                
+                gameState.ctx.fillStyle = '#8e44ad';
+                gameState.ctx.shadowColor = '#8e44ad';
+                gameState.ctx.shadowBlur = 5;
+                gameState.ctx.beginPath();
+                gameState.ctx.arc(CorruptorX, CorruptorY, 4, 0, Math.PI * 2);
+                gameState.ctx.fill();
+                gameState.ctx.shadowBlur = 0;
+            }
+            
+            // Draw structures on minimap
+            gameState.ctx.fillStyle = '#9b59b6';
+            gameState.structures.forEach(structure => {
+                const structX = minimapX + structure.x * scaleX;
+                const structY = minimapY + structure.y * scaleY;
+                gameState.ctx.fillRect(structX - 1, structY - 1, 2, 2);
+            });
+            
+            // Draw animals on minimap
+            gameState.animals.forEach(animal => {
+                const animalX = minimapX + animal.x * scaleX;
+                const animalY = minimapY + animal.y * scaleY;
+                
+                gameState.ctx.fillStyle = animal.isHostile ? '#e74c3c' : '#2ecc71';
+                gameState.ctx.beginPath();
+                gameState.ctx.arc(animalX, animalY, 1.5, 0, Math.PI * 2);
+                gameState.ctx.fill();
+            });
+            
+            // Draw some resources on minimap
+            gameState.ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            gameState.resources.forEach((resource, index) => {
+                // Only show every 10th resource to avoid clutter
+                if (index % 10 === 0) {
+                    const resX = minimapX + resource.x * scaleX;
+                    const resY = minimapY + resource.y * scaleY;
+                    gameState.ctx.beginPath();
+                    gameState.ctx.arc(resX, resY, 0.5, 0, Math.PI * 2);
+                    gameState.ctx.fill();
+                }
+            });
+            
+            gameState.ctx.restore();
+        }
+        
+        // Menu event listeners
+        document.getElementById('singlePlayerBtn').addEventListener('click', startGame);
+        
+        // Prevent context menu on long press
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+        
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+        
+        // Handle orientation change
+        window.addEventListener('orientationchange', function() {
+            setTimeout(resizeCanvas, 100);
+        });
+        
+        // Touch feedback for buttons
+        document.querySelectorAll('.action-btn, .menu-btn').forEach(btn => {
+            btn.addEventListener('touchstart', function() {
+                this.style.transform = 'scale(0.95)';
+            });
+            
+            btn.addEventListener('touchend', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+        
+        // Initialize canvas context
+        if (gameState.ctx) {
+            gameState.ctx.imageSmoothingEnabled = true;
+            gameState.ctx.imageSmoothingQuality = 'high';
+        }
+        
+        console.log('🌲 Wilderness Survival Game with Corruptor Loaded! 🏹');
+        console.log('📱 Optimized for mobile and desktop');
+        console.log('🎮 Use WASD/Arrow keys or joystick to move');
+        console.log('🖱️ Click/tap on resources to gather');
+        console.log('🖱️ Click/tap on animals to attack');
+        console.log('⚒️ C/Craft button to open crafting');
+        console.log('🍖 E/Eat button to eat food');
+        console.log('🏗️ Craft structures then click to build');
+        console.log('🌙 When night falls, THE Corruptor HUNTS!');
+        console.log('🔥 Only campfires can protect you!');
+    </script>
+</body>
+</html>
